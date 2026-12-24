@@ -40,7 +40,7 @@ input,textarea{width:100%;font:16px Nunito,sans-serif;min-height:48px;border:1.5
 <div class="wheel"><svg id="spin" viewBox="-250 -250 500 500" role="img" aria-label="Ruleta"></svg>
 <svg viewBox="-250 -250 500 500" aria-hidden="true"><circle r="44" fill="#8f1027"/><circle r="38" fill="#e8304f"/><path d="M0 0C-12-28-42-26-36-6-34 8-14 8 0 0ZM0 0C12-28 42-26 36-6 34 8 14 8 0 0Z" fill="#ffd34d"/><path d="M-2 2-15 27-5 23 2 4ZM2 2 15 27 5 23-2 4Z" fill="#e9b41f"/><circle r="8" fill="#fff0b8"/><path d="M-22-248H22L0-196Z" fill="#8f1027"/><path d="M-16-246H16L0-206Z" fill="#fff"/></svg></div>
 <div id="cd" hidden></div><button id="go" class="go" hidden></button><p id="err" role="alert"></p><div id="groups" hidden></div>
-<form id="reg" class="card" hidden><h2>Apúntate</h2><p>Te mandamos la ruleta a tu correo.</p><label>Tu nombre<input id="n" maxlength="40" autocomplete="given-name" required></label><label>Tu correo<input id="e" type="email" maxlength="120" autocomplete="email" required></label><button class="go" id="rb">Quiero jugar</button></form>
+<form id="reg" class="card" hidden><h2>Apúntate</h2><p>Te mandamos la ruleta a tu correo. ¿Alguien no tiene móvil? Apúntalo con tu mismo correo y tirará desde el tuyo.</p><label>Tu nombre<input id="n" maxlength="40" autocomplete="given-name" required></label><label>Tu correo<input id="e" type="email" maxlength="120" autocomplete="email" required></label><button class="go" id="rb">Quiero jugar</button></form>
 <div id="adm" hidden></div>
 </main><script>
 var API='https://script.google.com/macros/s/AKfycbzIbaph0WOM_op2u4i_z22xRf_MC-vkrNmD0WKH16mQzaHUl7O-zZaoI4sHx1-0rxTMIg/exec';
@@ -63,51 +63,46 @@ function wheel(L){
   for(var i=0;i<24;i++){var p=xy(218,i*15).split(' ');h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="'+(i%2?'#fff6ea':'#ffd34d')+'"/>'}
   var s=$('spin');s.innerHTML=h;s.style.transition='none';s.style.transform='rotate(0deg)'}
 function show(L){if(!L.length)L=['','','','','','','',''];var k=JSON.stringify(L);if(k!==view){view=k;wheel(L)}}
-async function hasta(t){var m=t-Date.now()-skew;if(m>0)await wait(m)}
-async function anim(l){
-var t=l.at,s=$('spin');$('go').hidden=true;$('cd').hidden=true;$('groups').hidden=true;$('err').textContent='';
-for(var z=0;z<l.seq.length;z++){var q=l.seq[z],n=q.labels.length,g=q.kind==='gift',mio=S.me===q.who;
-if(Date.now()+skew>t+6200){t+=6200;continue}
-view='';show(q.labels);s.getBoundingClientRect();
-$('ttl').textContent=g?(mio?'¡Allá va tu tirada!':'Gira '+q.who):'¿A quién le toca ahora?';
-if(!z)for(var m;(m=t-Date.now()-skew)>50;){$('sub').textContent='En '+Math.ceil(m/1000)+'…';await wait(Math.min(m,m%1000||1000))}
-await hasta(t);$('sub').textContent=g?(mio?'Buscando a quién le regalas…':'Buscando su amigo invisible…'):'';
-if(!still)s.style.transition='transform 4.6s cubic-bezier(.12,.72,.08,1) '+Math.min(0,Math.round(t-Date.now()-skew))+'ms';
-s.style.transform='rotate('+(2160-(q.i+.5)*360/n+(q.j-.5)*.6*360/n)+'deg)';
-await hasta(t+4700);$('ttl').textContent=g?(mio?'¡Hecho! Mira tu correo':'¡'+q.who+' ya tiene regalo!'):'¡'+q.who+'!';$('sub').textContent=g?'El nombre solo llega por correo.':'';
-t+=6200;await hasta(t)}}
-async function take(s){
-if(s.last.k<S.last.k)return;S=s;if(busy)return;
-while(S.last.k!==seen){seen=S.last.k;if(S.last.seq){busy=true;try{await anim(S.last)}finally{busy=false}}}
-draw()}
-async function act(a,x){$('go').disabled=true;$('err').textContent='';pronto();try{var s=await call(a,x);take(s);return true}catch(e){$('err').textContent=e;return false}finally{$('go').disabled=false}}
+var vis=false,ght='';
+async function anim(){
+view='';var L=S.names.filter(function(n){return n!==S.me}),n=L.length,i=L.indexOf(S.gift),s=$('spin');show(L);s.getBoundingClientRect();
+$('go').hidden=true;$('groups').hidden=true;$('err').textContent='';$('ttl').textContent='¿A quién regalas?';$('sub').textContent='';
+if(!still)s.style.transition='transform 5.2s cubic-bezier(.12,.72,.08,1)';
+s.style.transform='rotate('+(2160-(i+.5)*360/n+(Math.random()-.5)*.6*360/n)+'deg)';
+await wait(still?300:5700)}
+function take(s){if(busy||(S&&S.me===s.me&&S.got&&!s.got&&s.last.k<=S.last.k))return;if(!s.got)vis=false;S=s;draw()}
+async function act(a,x){
+$('go').disabled=true;$('err').textContent='';
+try{var s=await call(a,x);if(a==='spin'&&s.got){S=s;vis=true;busy=true;try{await anim()}finally{busy=false}draw()}else take(s);return true}catch(e){$('err').textContent=e;return false}finally{$('go').disabled=false}}
 var goAct=null;function btn(t,a){$('go').hidden=!t;$('go').textContent=t||'';goAct=a}
-$('go').onclick=function(){if(goAct==='boot')boot();else if(goAct&&!busy){var g=goAct;act(g,{k:S.last.k}).then(function(o){if(o&&g==='again')$('err').textContent='Enviado otra vez.'})}};
+$('go').onclick=function(){if(goAct==='boot')boot();else if(goAct==='ver'){vis=!vis;draw()}else if(goAct&&!busy)act(goAct)};$('groups').onclick=async function(e){var t=e.target.dataset.t;if(!t||busy)return;e.target.disabled=true;vis=false;var o=D.id;D.id=t;try{S=await call('get');draw();scrollTo(0,0)}catch(x){D.id=o;draw();$('err').textContent=x}};
 function tick(){
   if(!S||S.ph!=='reg'||busy)return;var m=S.open-Date.now()-skew,c=$('cd');
   if(m<=0){if(!c.hidden){c.hidden=true;draw()}return}
   c.hidden=false;var t=Math.floor(m/1000);c.innerHTML=[[Math.floor(t/86400),'días'],[Math.floor(t/3600)%24,'horas'],[Math.floor(t/60)%60,'min'],[t%60,'seg']].map(function(x){return '<div><b>'+x[0]+'</b>'+x[1]+'</div>'}).join('')}
-function correo(){return S.st==='ok'?'Tu resultado está en '+S.mail+'. Mira también en spam.':S.st==='Envío a medias'?'Enviando tu correo…':'Tu correo no ha salido: pulsa para reenviarlo.'}
 function draw(){
-var A=D.v==='admin',T=$('ttl'),U=$('sub'),q=S.open-Date.now()-skew;btn('');$('cd').hidden=true;
+var A=D.v==='admin',T=$('ttl'),U=$('sub'),q=S.open-Date.now()-skew,F=S.fam||[],h='';btn('');$('cd').hidden=true;
 if(S.ph==='reg'){show(S.names);
 T.textContent=A?'Panel del amigo invisible':'¡Hola, '+S.me+'!';
-if(q>0){U.textContent='La ruleta se abre el '+S.f.dia+' '+S.f.n+' a las '+S.f.h+'.';tick()}
+var y=F.length?' En este móvil también '+(F.length>1?'tiran ':'tira ')+F.map(function(p){return p.n}).join(', ')+'.':'';
+if(q>0){U.textContent='La ruleta se abre el '+S.f.dia+' '+S.f.n+' a las '+S.f.h+'.'+y;tick()}
 else if(A){U.textContent=S.problem||(S.miss.length?'Faltan personas. Si empiezas ya, se quedan fuera.':S.hold?'Sorteo borrado. Pulsa para empezar otra vez.':'Empieza solo.');if(!S.problem)btn('Empezar','start')}
 else U.textContent=S.falta.length?'Empezamos en cuanto se '+(S.falta.length>1?'apunten ':'apunte ')+S.falta.join(', ')+'.':'Empezamos enseguida. No cierres esta pantalla.'}
-else if(S.ph==='play'){show(S.left);var c=' Han girado '+S.done.length+' de '+S.total+'.';
-if(S.mine){T.textContent='¡Te toca, '+S.me+'!';U.textContent='Tienes una tirada. Lo que te salga llega solo a tu correo.';btn('Girar','spin')}
-else{T.textContent='Le toca a '+S.turn;U.textContent=(A?'Gira desde su móvil. Si no puede, gira tú.':S.got?correo():'Cuando salga tu nombre, giras tú.')+c;if(A)btn('Girar por '+S.turn,'spin');else if(S.got)btn('Reenviar mi correo','again')}}
-else{show(S.names);T.textContent='¡Grupos hechos!';U.textContent='A buscar los regalos, y a guardar el secreto.'+(A?'':' '+correo());if(!A)btn('Reenviar mi correo','again')}
-$('groups').hidden=!S.groups;if(S.groups)$('groups').innerHTML=S.groups.map(function(g,i){return '<div><b>Grupo '+(i+1)+'</b>'+g.map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div>'}).join('');
-  if(A)admin();else{$('who').hidden=false;$('who').textContent=document.title='Ruleta de '+S.me}}
+else if(A){show(S.names);T.textContent=S.done<S.total?'¡A girar!':'¡Ya han tirado todos!';U.textContent='Han tirado '+S.done+' de '+S.total+'. Cada uno gira desde su enlace.'}
+else{
+if(!S.got){show(S.names.filter(function(n){return n!==S.me}));T.textContent='¡Te toca, '+S.me+'!';U.textContent='Solo tienes una tirada. Que nadie más mire la pantalla.';btn('Girar','spin')}
+else if(vis){T.textContent='Regalas a '+S.gift;U.textContent='¡Guarda el secreto!';btn('Ocultar','ver');h='<div><b>Tu grupo para ir a comprar</b>'+[S.me].concat(S.group).map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div>'}
+else{view='';show(S.names);T.textContent='Ya has tirado, '+S.me;U.textContent='Tu resultado está guardado aquí. Que nadie más mire la pantalla.';btn('Ver mi resultado','ver')}
+h+=F.map(function(p){return '<button data-t="'+p.t+'">'+(p.got?'Ir a la ruleta de ':'Pasar el móvil a ')+esc(p.n)+'</button>'}).join('')}
+$('groups').hidden=!h;if(h!==ght){ght=h;$('groups').innerHTML=h}
+if(A)admin();else{$('who').hidden=false;$('who').textContent=document.title='Ruleta de '+S.me}}
 function wa(t){return 'https://wa.me/?text='+encodeURIComponent(t)}
 function admin(){
   var a=$('adm');if(a.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)||a.querySelector('[data-s]'))return;a.hidden=false;
   var inv='¡Hacemos amigo invisible! 🎁 Apúntate con tu nombre y tu correo: '+S.url+' El '+S.f.dia+' '+S.f.n+' de '+S.f.mes+' a las '+S.f.h+' giramos la ruleta. Te llegará un correo de amigo.invisible.ons@gmail.com: mira también en spam.',reg=S.ph==='reg';
   var rec='Para el amigo invisible '+(S.miss.length===1?'falta':'faltan')+' por apuntarse: '+S.miss.map(function(w){return w.split('/')[0]}).join(', ')+'. Es un minuto: '+S.url;
   a.innerHTML=(reg?'<div class="card"><h2>Invitar</h2><div class="bt"><a class="a" target="_blank" href="'+wa(inv)+'">Compartir por WhatsApp</a>'+(S.miss.length?'<a class="a" target="_blank" href="'+wa(rec)+'">Recordar a los que faltan</a>':'')+'</div><p>'+(S.guests.length-S.miss.length)+' de '+S.guests.length+' invitados apuntados.</p>'+S.miss.map(function(g){return '<div class="li">'+esc(g)+'<span class="ko">Falta</span></div>'}).join('')+S.guests.filter(function(g){return S.miss.indexOf(g)<0}).map(function(g){return '<div class="li">'+esc(g)+'<span class="ok">Apuntado</span></div>'}).join('')+'</div>':'')
-  +'<div class="card"><h2>Apuntados: '+S.people.length+'</h2>'+(S.problem?'<p class="ko"><b>'+esc(S.problem)+'</b></p>':'')+S.people.map(function(p){var s=reg||!p.s?p.m:p.s;return '<div class="pp" data-i="'+p.i+'"><b>'+esc(p.n)+'</b><input type="email" aria-label="Correo de '+esc(p.n)+'" value="'+esc(p.e)+'"><button data-a="mail">Reenviar</button>'+(reg?'<button data-a="del" aria-label="Quitar a '+esc(p.n)+'">×</button>':'')+'<small class="'+(s==='ok'?'ok':'ko')+'">'+(s==='ok'?(p.s?'Resultado enviado':'Enlace enviado'):esc('No ha salido: '+s))+'</small></div>'}).join('')+'<p style="margin:12px 0 0;font-size:14px">Hoy quedan '+S.cuota+' correos.</p></div>'
+  +'<div class="card"><h2>Apuntados: '+S.people.length+'</h2>'+(S.problem?'<p class="ko"><b>'+esc(S.problem)+'</b></p>':'')+S.people.map(function(p){var s=reg||!p.s?p.m:p.s;return '<div class="pp" data-i="'+p.i+'"><b>'+esc(p.n)+'</b><input type="email" aria-label="Correo de '+esc(p.n)+'" value="'+esc(p.e)+'"><button data-a="mail">Reenviar</button>'+(reg?'<button data-a="del" aria-label="Quitar a '+esc(p.n)+'">×</button>':'')+'<small class="'+(s==='ok'?'ok':'ko')+'">'+(s==='ok'?(p.s?'Ya ha tirado':reg?'Enlace enviado':'Aún no ha tirado'):esc('No ha salido: '+s))+'</small></div>'}).join('')+'<p style="margin:12px 0 0;font-size:14px">Hoy quedan '+S.cuota+' correos.</p></div>'
   +'<div class="card"><h2>Ajustes</h2><label>Invitados, uno por línea<textarea id="gs" rows="7">'+esc(S.guests.join('\n'))+'</textarea></label>'+(reg?'<label>La ruleta se abre<input id="op" type="datetime-local" value="'+S.openTxt+'"></label>':'')+'<div class="bt"><button data-a="cfg">Guardar</button>'+(S.turn?'<button data-a="skip">Saltar a '+esc(S.turn)+'</button>':'')+(reg?'':'<button data-a="reset">Borrar el sorteo</button>')+'</div></div>'}
 $('adm').onclick=async function(e){
   var b=e.target.closest('button');if(!b||busy)return;var a=b.dataset.a,r=b.closest('.pp'),x={};
@@ -115,10 +110,10 @@ $('adm').onclick=async function(e){
   if(r)x={i:r.dataset.i,e:r.querySelector('input').value};if(a==='cfg')x={guests:$('gs').value,open:$('op')?$('op').value:''};
   b.disabled=true;var t=b.textContent;b.textContent='…';b.blur();if(!await act(a,x)){b.disabled=false;b.textContent=t;$('err').scrollIntoView({block:'center'})}};
 $('reg').onsubmit=async function(e){e.preventDefault();$('err').textContent='';var b=$('rb');b.disabled=true;b.textContent='Apuntándote…';
-  try{var r=await call('reg',{n:$('n').value,e:$('e').value});$('reg').hidden=true;$('ttl').textContent='¡Estás dentro, '+r.n+'!';$('sub').textContent='Hemos enviado tu ruleta a '+r.e+'. Si ha caído en spam, márcalo como «No es spam»: así el sábado te llegará bien el resultado.';show(r.names);scrollTo(0,0)}
+  try{var r=await call('reg',{n:$('n').value,e:$('e').value});$('reg').hidden=true;$('ttl').textContent='¡Estás dentro, '+r.n+'!';$('sub').textContent='Hemos enviado tu ruleta a '+r.e+'. Guarda ese correo: es la entrada a tu ruleta. Mira también en spam.';show(r.names);scrollTo(0,0)}
   catch(x){$('err').textContent=x;$('err').scrollIntoView({block:'center'})}b.disabled=false;b.textContent='Quiero jugar'};
 show([]);
-var pt=0,pidiendo=false;function pronto(){clearTimeout(pt);pt=setTimeout(mirar,900)}async function mirar(){clearTimeout(pt);if(pidiendo||!S)return;if(!document.hidden){pidiendo=true;try{take(await call('get'))}catch(e){}pidiendo=false}var m=S.open-Date.now()-skew;clearTimeout(pt);pt=setTimeout(mirar,document.hidden?5000:S.ph==='play'?1200:S.ph==='end'?8000:m>120000?45000:m>0?Math.min(m+300,15000):2500)}document.addEventListener('visibilitychange',function(){if(!document.hidden&&S)mirar()});async function boot(){
+var pt=0,pidiendo=false;function pronto(){clearTimeout(pt);pt=setTimeout(mirar,900)}async function mirar(){clearTimeout(pt);if(pidiendo||!S)return;if(!document.hidden){pidiendo=true;var id=D.id;try{var s=await call('get');if(id===D.id)take(s)}catch(e){}pidiendo=false}var m=S.open-Date.now()-skew;clearTimeout(pt);pt=setTimeout(mirar,document.hidden?5000:S.ph==='play'?(D.v==='admin'?4000:15000):m>120000?45000:m>0?Math.min(m+300,15000):2500)}document.addEventListener('visibilitychange',function(){if(!document.hidden&&S)mirar()});async function boot(){
   var id=D.id;$('sub').textContent='Cargando…';btn('');
   try{D=await call('init',{k:q0.get('k')||'',t:q0.get('t')||''})}
   catch(e){D={id:id};$('sub').textContent=e;btn('Volver a cargar','boot');return}

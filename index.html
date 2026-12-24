@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo invisible</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#c01c38">
+<meta property="og:title" content="Amigo invisible">
+<meta property="og:description" content="Apúntate y gira la ruleta.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c01c38'/%3E%3Cpath d='M6 13h20v13H6z' fill='%23fff6ea'/%3E%3Cpath d='M14 8h4v18h-4z' fill='%23ffd34d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#c01c38;color:#fff;font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:hidden}
+h1,h2{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0}
+main{max-width:560px;margin:auto;padding:28px 16px 60px;text-align:center}
+h1{font-size:clamp(34px,10vw,52px);overflow-wrap:anywhere}#sub{margin:10px auto 0;max-width:36ch}
+.wheel{position:relative;width:min(100%,430px);margin:20px auto;aspect-ratio:1}
+.wheel svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+button,.a{font:800 16px Nunito,sans-serif;min-height:46px;border:0;border-radius:12px;padding:10px 16px;background:#f6ded6;color:#3a0a14;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.go{background:#ffd34d;font:400 24px/1.15 "Lilita One",Nunito,sans-serif;padding:16px 32px;min-height:62px;border-radius:16px;box-shadow:0 6px 0 #8f1027;max-width:100%;overflow-wrap:anywhere}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #8f1027}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}.card :focus-visible{outline-color:#1c6fd1}
+#err{font-weight:800;min-height:1.5em;margin:12px 0 0}
+.card{background:#fffaf5;color:#3a0a14;border-radius:20px;padding:22px 18px;margin-top:26px;text-align:left}
+.card h2{font-size:25px;margin-bottom:8px}.card p{margin:0 0 12px}
+label{display:block;font-weight:700;margin-bottom:14px}
+input,textarea{width:100%;font:16px Nunito,sans-serif;min-height:48px;border:1.5px solid #b98f88;border-radius:10px;padding:10px 12px;background:#fff;color:#3a0a14}
+.card .go{width:100%;background:#c01c38;color:#fff;box-shadow:0 6px 0 #8f1027}
+#cd{display:flex;justify-content:center;gap:8px}#cd div{background:#fffaf5;color:#3a0a14;border-radius:14px;padding:10px 6px;width:78px;font-size:14px;font-weight:700}
+#cd b{display:block;font:400 34px/1.1 "Lilita One",Nunito,sans-serif;font-variant-numeric:tabular-nums}
+#groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:22px;text-align:left}
+#groups div{background:#fffaf5;color:#3a0a14;border-radius:14px;padding:12px 14px;font-weight:800;font-size:18px;overflow-wrap:anywhere}
+#groups b{display:block;font:400 18px "Lilita One",Nunito,sans-serif;color:#b3132f}#groups span{display:block;min-height:1.5em;border-top:1px solid #e6cfc8}
+.li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #e6cfc8;padding:8px 0;font-weight:700}.li span{flex:none}
+.pp{border-top:1px solid #e6cfc8;padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}.pp b,.pp small{grid-column:1/-1}.pp small{font-size:14px;font-weight:700}
+.ok{color:#17663f}.ko{color:#b3132f}.bt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1 id="ttl" aria-live="polite">Amigo invisible</h1><p id="sub">Cargando…</p>
+<div class="wheel"><svg id="spin" viewBox="-250 -250 500 500" role="img" aria-label="Ruleta"></svg>
+<svg viewBox="-250 -250 500 500" aria-hidden="true"><circle r="44" fill="#8f1027"/><circle r="38" fill="#e8304f"/><path d="M0 0C-12-28-42-26-36-6-34 8-14 8 0 0ZM0 0C12-28 42-26 36-6 34 8 14 8 0 0Z" fill="#ffd34d"/><path d="M-2 2-15 27-5 23 2 4ZM2 2 15 27 5 23-2 4Z" fill="#e9b41f"/><circle r="8" fill="#fff0b8"/><path d="M-22-248H22L0-196Z" fill="#8f1027"/><path d="M-16-246H16L0-206Z" fill="#fff"/></svg></div>
+<div id="cd" hidden></div><button id="go" class="go" hidden></button><p id="err" role="alert"></p><div id="groups" hidden></div>
+<form id="reg" class="card" hidden><h2>Apúntate</h2><p>Te mandamos la ruleta a tu correo.</p><label>Tu nombre<input id="n" maxlength="40" autocomplete="given-name" required></label><label>Tu correo<input id="e" type="email" maxlength="120" autocomplete="email" required></label><button class="go" id="rb">Quiero jugar</button><p style="font-size:14px;margin:18px 0 0">Tu correo solo lo ve quien organiza y solo se usa para este juego.</p></form>
+<div id="adm" hidden></div>
+</main><script>
+var API='https://script.google.com/macros/s/AKfycbzIbaph0WOM_op2u4i_z22xRf_MC-vkrNmD0WKH16mQzaHUl7O-zZaoI4sHx1-0rxTMIg/exec';
+var q0=new URLSearchParams(location.search),D={id:q0.get('k')||q0.get('t')||''},S,seen=0,busy=false,skew=0,view='',$=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+var still=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+async function call(a,x){
+  var r;try{r=await fetch(API,{method:'POST',body:JSON.stringify({a:a,id:D.id,x:x||{}})});r=await r.json()}
+  catch(e){throw 'No hay conexión con la ruleta. Prueba otra vez.'}
+  if(r.err)throw r.err;return r.v}
+var COL=['#ffd34d','#fff6ea','#ff9db0','#8edbd3'];
+function wheel(L){
+  var n=L.length,w=360/n,xy=function(r,d){var a=(d-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)},h='<circle r="238" fill="#8f1027"/><circle r="230" fill="#e8304f"/>',fs=n>16?15:n>10?19:n>6?23:27;
+  if(n===1)h+='<circle r="206" fill="#ffd34d"/>';
+  L.forEach(function(l,i){
+    var c=COL[n%4===1&&n>1&&i===n-1?2:i%4],g=(i+.5)*w;
+    if(n>1)h+='<path d="M0 0L'+xy(206,i*w)+'A206 206 0 '+(w>180?1:0)+' 1 '+xy(206,(i+1)*w)+'Z" fill="'+c+'" stroke="#8f1027" stroke-width="2.5"/>';
+    if(l===null)h+='<g transform="rotate('+g+') translate(0 -142) scale('+(n>14?.55:n>9?.75:1)+')"><rect x="-26" y="-14" width="52" height="42" rx="4" fill="#c01c38"/><rect x="-30" y="-22" width="60" height="14" rx="3" fill="#e8304f"/><rect x="-5" y="-22" width="10" height="50" fill="#fff6ea"/><path d="M0-22C-8-42-26-36-20-26ZM0-22C8-42 26-36 20-26Z" fill="#fff6ea" stroke="#8f1027" stroke-width="1.5"/></g>';
+    else h+='<text transform="rotate('+(g-90)+') translate(192 0)" text-anchor="end" dominant-baseline="central" font-family="Lilita One,Nunito,sans-serif" font-size="'+fs+'" fill="#3a0a14">'+esc(l.length>13?l.slice(0,12)+'…':l)+'</text>'});
+  for(var i=0;i<24;i++){var p=xy(218,i*15).split(' ');h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="'+(i%2?'#fff6ea':'#ffd34d')+'"/>'}
+  var s=$('spin');s.innerHTML=h;s.style.transition='none';s.style.transform='rotate(0deg)'}
+function show(L){if(!L.length)L=['','','','','','','',''];var k=JSON.stringify(L);if(k!==view){view=k;wheel(L)}}
+async function anim(l){
+  view='';show(l.labels);var n=l.labels.length,s=$('spin');s.getBoundingClientRect();
+  $('go').hidden=true;$('cd').hidden=true;$('err').textContent='';
+  $('ttl').textContent=l.kind==='turn'?'¿A quién le toca?':l.kind==='group'?'¿Quién entra en el grupo?':S.me===l.who?'¿Quién será?':'Está girando '+l.who;$('sub').textContent='';
+  if(!still)s.style.transition='transform 4.6s cubic-bezier(.12,.72,.08,1)';
+  s.style.transform='rotate('+(2160-(l.i+.5)*360/n+(Math.random()-.5)*.6*360/n)+'deg)';
+  await wait(still?300:4800);
+  if(l.kind!=='gift'){$('ttl').textContent='¡'+l.who+'!';await wait(still?200:1300)}}
+async function take(s){
+  if(busy)return;S=s;skew=s.now-Date.now();
+  if(s.last.k!==seen){seen=s.last.k;if(s.last.labels){busy=true;await anim(s.last);busy=false}}
+  draw()}
+async function act(a,x){$('go').disabled=true;$('err').textContent='';try{var s=await call(a,x);await take(s);return true}catch(e){$('err').textContent=e;return false}finally{$('go').disabled=false}}
+var goAct=null;function btn(t,a){$('go').hidden=!t;$('go').textContent=t||'';goAct=a}
+$('go').onclick=function(){if(goAct==='boot')boot();else if(goAct&&!busy)act(goAct)};
+function tick(){
+  if(!S||S.ph!=='reg'||busy)return;var m=S.open-Date.now()-skew,c=$('cd');
+  if(m<=0){if(!c.hidden){c.hidden=true;draw()}return}
+  c.hidden=false;var t=Math.floor(m/1000);c.innerHTML=[[Math.floor(t/86400),'días'],[Math.floor(t/3600)%24,'horas'],[Math.floor(t/60)%60,'min'],[t%60,'seg']].map(function(x){return '<div><b>'+x[0]+'</b>'+x[1]+'</div>'}).join('')}
+function draw(){
+  var A=D.v==='admin',T=$('ttl'),U=$('sub'),q=S.open-Date.now()-skew;btn('');$('cd').hidden=true;
+  if(S.ph==='reg'){show(S.names);
+    T.textContent=A?'Panel del amigo invisible':'¡Hola, '+S.me+'!';
+    if(q>0){U.textContent='La ruleta se abre el '+S.f.dia+' '+S.f.n+' a las '+S.f.h+'.';tick()}
+    else if(A){U.textContent=S.problem||'Está todo listo. Al empezar se cierra el registro.';if(!S.problem)btn('Girar y empezar','next')}
+    else U.textContent='La ruleta está abierta. Esperando a que empiece quien organiza.'}
+  else if(S.ph==='play'){show(S.left);
+    if(S.mine){show(S.left.map(function(){return null}));T.textContent='¡Te toca, '+S.me+'!';U.textContent='El nombre no saldrá en pantalla: te llega por correo.';btn('Girar mi regalo','gift')}
+    else if(S.turn){T.textContent='Le toca a '+S.turn;U.textContent=A?'Gira desde su móvil, con el enlace de su correo.':S.got?'Tú ya has girado. Mira tu correo.':'Tu turno llegará.'}
+    else if(S.pick||A){T.textContent=A?'¿Quién va después?':S.err?'Tu correo no ha salido':'¡Hecho! Mira tu correo';U.textContent=S.err?'Pide a quien organiza que te lo reenvíe.':S.pick?'Ahora gira para ver a quién le toca.':'Gira quien acaba de jugar, o tú desde aquí.';btn('Girar para el siguiente','next')}
+    else{T.textContent='¿Quién va después?';U.textContent='Han girado '+S.done.length+' de '+S.total+'.'}}
+  else if(S.ph==='groups'){show(S.rest);T.textContent='Ahora, los grupos';U.textContent=A?'Grupos de 2 o 3 para ir a por los regalos.':(S.err?'Tu correo no ha salido: pide que te lo reenvíen. ':'Mira tu correo si aún no lo has hecho. ')+'Quien organiza va a girar los grupos.';if(A)btn('Girar la ruleta','group')}
+  else{show(S.names);T.textContent='¡Grupos hechos!';U.textContent='A buscar los regalos, y a guardar el secreto.'}
+  $('groups').hidden=!S.groups;if(S.groups)$('groups').innerHTML=S.groups.map(function(g,i){return '<div><b>Grupo '+(i+1)+'</b>'+g.map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div>'}).join('');
+  if(A)admin()}
+function wa(t){return 'https://wa.me/?text='+encodeURIComponent(t)}
+function admin(){
+  var a=$('adm');if(a.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;a.hidden=false;
+  var inv='¡Hacemos amigo invisible! 🎁 Apúntate con tu nombre y tu correo: '+S.url+' El '+S.f.dia+' '+S.f.n+' de '+S.f.mes+' a las '+S.f.h+' giramos la ruleta.',reg=S.ph==='reg';
+  var rec='Para el amigo invisible '+(S.miss.length===1?'falta':'faltan')+' por apuntarse: '+S.miss.map(function(w){return w.split('/')[0]}).join(', ')+'. Es un minuto: '+S.url;
+  a.innerHTML=(reg?'<div class="card"><h2>Invitar</h2><div class="bt"><a class="a" target="_blank" href="'+wa(inv)+'">Compartir por WhatsApp</a>'+(S.miss.length?'<a class="a" target="_blank" href="'+wa(rec)+'">Recordar a los que faltan</a>':'')+'</div><p>'+(S.guests.length-S.miss.length)+' de '+S.guests.length+' invitados apuntados.</p>'+S.miss.map(function(g){return '<div class="li">'+esc(g)+'<span class="ko">Falta</span></div>'}).join('')+S.guests.filter(function(g){return S.miss.indexOf(g)<0}).map(function(g){return '<div class="li">'+esc(g)+'<span class="ok">Apuntado</span></div>'}).join('')+'</div>':'')
+  +'<div class="card"><h2>Apuntados: '+S.people.length+'</h2>'+(S.problem?'<p class="ko"><b>'+esc(S.problem)+'</b></p>':'')+S.people.map(function(p){var s=reg||!p.s?p.m:p.s;return '<div class="pp" data-i="'+p.i+'"><b>'+esc(p.n)+'</b><input type="email" aria-label="Correo de '+esc(p.n)+'" value="'+esc(p.e)+'"><button data-a="mail">Reenviar</button>'+(reg?'<button data-a="del" aria-label="Quitar a '+esc(p.n)+'">×</button>':'')+'<small class="'+(s==='ok'?'ok':'ko')+'">'+(s==='ok'?(p.s?'Resultado enviado':'Enlace enviado'):esc('No ha salido: '+s))+'</small></div>'}).join('')+'<p style="margin:12px 0 0;font-size:14px">Hoy quedan '+S.cuota+' correos.</p></div>'
+  +'<div class="card"><h2>Ajustes</h2><label>Invitados, uno por línea<textarea id="gs" rows="7">'+esc(S.guests.join('\n'))+'</textarea></label>'+(reg?'<label>La ruleta se abre<input id="op" type="datetime-local" value="'+S.openTxt+'"></label>':'')+'<div class="bt"><button data-a="cfg">Guardar</button>'+(S.turn?'<button data-a="skip">Saltar a '+esc(S.turn)+'</button>':'')+(reg?'':'<button data-a="reset">Borrar el sorteo</button>')+'</div></div>'}
+$('adm').onclick=async function(e){
+  var b=e.target.closest('button');if(!b||busy)return;var a=b.dataset.a,r=b.closest('.pp'),x={};
+  if((a==='del'||a==='reset')&&!b.dataset.s){b.dataset.s=1;b.textContent=a==='del'?'¿Quitar?':'Pulsa otra vez para borrarlo';return}
+  if(r)x={i:r.dataset.i,e:r.querySelector('input').value};if(a==='cfg')x={guests:$('gs').value,open:$('op')?$('op').value:''};
+  b.disabled=true;var t=b.textContent;b.textContent='…';b.blur();if(!await act(a,x)){b.disabled=false;b.textContent=t;$('err').scrollIntoView({block:'center'})}};
+$('reg').onsubmit=async function(e){e.preventDefault();$('err').textContent='';var b=$('rb');b.disabled=true;b.textContent='Apuntándote…';
+  try{var r=await call('reg',{n:$('n').value,e:$('e').value});$('reg').hidden=true;$('ttl').textContent='¡Estás dentro, '+r.n+'!';$('sub').textContent='Hemos enviado tu ruleta a '+r.e+'. Si no la ves, mira en correo no deseado.';show(r.names);scrollTo(0,0)}
+  catch(x){$('err').textContent=x;$('err').scrollIntoView({block:'center'})}b.disabled=false;b.textContent='Quiero jugar'};
+show([]);
+async function boot(){
+  var id=D.id;$('sub').textContent='Cargando…';btn('');
+  try{D=await call('init',{k:q0.get('k')||'',t:q0.get('t')||''})}
+  catch(e){D={id:id};$('sub').textContent=e;btn('Volver a cargar','boot');return}
+  D.id=id;S=D.s;if(S){seen=S.last.k;skew=S.now-Date.now()}
+  if(D.v==='reg'){show(D.names);$('sub').textContent=D.closed?'El sorteo ya ha empezado y el registro está cerrado.':'El '+D.f.dia+' '+D.f.n+' de '+D.f.mes+' a las '+D.f.h+' giramos la ruleta.';$('reg').hidden=D.closed}
+  else if(D.v==='bad'){show([]);$('sub').textContent='Este enlace no vale. Abre el del último correo que te llegó.'}
+  else{draw();setInterval(tick,1000);
+    setInterval(function(){if(document.hidden||busy||$('go').disabled)return;if(S.ph==='reg'&&S.open-Date.now()-skew>120000&&Date.now()%60000>6000)return;call('get').then(function(s){if(!busy&&!$('go').disabled)take(s)},function(){})},6000)}
+}
+boot();
+</script></body></html>

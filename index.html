@@ -101,7 +101,7 @@ function draw(){
 function wa(t){return 'https://wa.me/?text='+encodeURIComponent(t)}
 function admin(){
   var a=$('adm');if(a.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;a.hidden=false;
-  var inv='¡Hacemos amigo invisible! 🎁 Apúntate con tu nombre y tu correo: '+S.url+' El '+S.f.dia+' '+S.f.n+' de '+S.f.mes+' a las '+S.f.h+' giramos la ruleta.',reg=S.ph==='reg';
+  var inv='¡Hacemos amigo invisible! 🎁 Apúntate con tu nombre y tu correo: '+S.url+' El '+S.f.dia+' '+S.f.n+' de '+S.f.mes+' a las '+S.f.h+' giramos la ruleta. Te llegará un correo de amigo.invisible.ons@gmail.com: mira también en spam.',reg=S.ph==='reg';
   var rec='Para el amigo invisible '+(S.miss.length===1?'falta':'faltan')+' por apuntarse: '+S.miss.map(function(w){return w.split('/')[0]}).join(', ')+'. Es un minuto: '+S.url;
   a.innerHTML=(reg?'<div class="card"><h2>Invitar</h2><div class="bt"><a class="a" target="_blank" href="'+wa(inv)+'">Compartir por WhatsApp</a>'+(S.miss.length?'<a class="a" target="_blank" href="'+wa(rec)+'">Recordar a los que faltan</a>':'')+'</div><p>'+(S.guests.length-S.miss.length)+' de '+S.guests.length+' invitados apuntados.</p>'+S.miss.map(function(g){return '<div class="li">'+esc(g)+'<span class="ko">Falta</span></div>'}).join('')+S.guests.filter(function(g){return S.miss.indexOf(g)<0}).map(function(g){return '<div class="li">'+esc(g)+'<span class="ok">Apuntado</span></div>'}).join('')+'</div>':'')
   +'<div class="card"><h2>Apuntados: '+S.people.length+'</h2>'+(S.problem?'<p class="ko"><b>'+esc(S.problem)+'</b></p>':'')+S.people.map(function(p){var s=reg||!p.s?p.m:p.s;return '<div class="pp" data-i="'+p.i+'"><b>'+esc(p.n)+'</b><input type="email" aria-label="Correo de '+esc(p.n)+'" value="'+esc(p.e)+'"><button data-a="mail">Reenviar</button>'+(reg?'<button data-a="del" aria-label="Quitar a '+esc(p.n)+'">×</button>':'')+'<small class="'+(s==='ok'?'ok':'ko')+'">'+(s==='ok'?(p.s?'Resultado enviado':'Enlace enviado'):esc('No ha salido: '+s))+'</small></div>'}).join('')+'<p style="margin:12px 0 0;font-size:14px">Hoy quedan '+S.cuota+' correos.</p></div>'
@@ -112,7 +112,7 @@ $('adm').onclick=async function(e){
   if(r)x={i:r.dataset.i,e:r.querySelector('input').value};if(a==='cfg')x={guests:$('gs').value,open:$('op')?$('op').value:''};
   b.disabled=true;var t=b.textContent;b.textContent='…';b.blur();if(!await act(a,x)){b.disabled=false;b.textContent=t;$('err').scrollIntoView({block:'center'})}};
 $('reg').onsubmit=async function(e){e.preventDefault();$('err').textContent='';var b=$('rb');b.disabled=true;b.textContent='Apuntándote…';
-  try{var r=await call('reg',{n:$('n').value,e:$('e').value});$('reg').hidden=true;$('ttl').textContent='¡Estás dentro, '+r.n+'!';$('sub').textContent='Hemos enviado tu ruleta a '+r.e+'. Si no la ves, mira en correo no deseado.';show(r.names);scrollTo(0,0)}
+  try{var r=await call('reg',{n:$('n').value,e:$('e').value});$('reg').hidden=true;$('ttl').textContent='¡Estás dentro, '+r.n+'!';$('sub').textContent='Hemos enviado tu ruleta a '+r.e+'. Si ha caído en spam, márcalo como «No es spam»: así el sábado te llegará bien el resultado.';show(r.names);scrollTo(0,0)}
   catch(x){$('err').textContent=x;$('err').scrollIntoView({block:'center'})}b.disabled=false;b.textContent='Quiero jugar'};
 show([]);
 async function boot(){

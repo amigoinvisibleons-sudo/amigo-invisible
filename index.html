@@ -32,7 +32,7 @@ input,textarea{width:100%;font:16px Nunito,sans-serif;min-height:48px;border:1.5
 #groups div{background:#fffaf5;color:#3a0a14;border-radius:14px;padding:12px 14px;font-weight:800;font-size:18px;overflow-wrap:anywhere}
 #groups b{display:block;font:400 18px "Lilita One",Nunito,sans-serif;color:#b3132f}#groups span{display:block;min-height:1.5em;border-top:1px solid #e6cfc8}
 .li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #e6cfc8;padding:8px 0;font-weight:700}.li span{flex:none}
-.pp{border-top:1px solid #e6cfc8;padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}.pp b,.pp small{grid-column:1/-1}.pp small{font-size:14px;font-weight:700}
+.pp{border-top:1px solid #e6cfc8;padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}.pp b{overflow-wrap:anywhere}.pp small{display:block;font-size:14px;font-weight:700}
 .ok{color:#17663f}.ko{color:#b3132f}.bt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
@@ -40,11 +40,14 @@ input,textarea{width:100%;font:16px Nunito,sans-serif;min-height:48px;border:1.5
 <div class="wheel"><svg id="spin" viewBox="-250 -250 500 500" role="img" aria-label="Ruleta"></svg>
 <svg viewBox="-250 -250 500 500" aria-hidden="true"><circle r="44" fill="#8f1027"/><circle r="38" fill="#e8304f"/><path d="M0 0C-12-28-42-26-36-6-34 8-14 8 0 0ZM0 0C12-28 42-26 36-6 34 8 14 8 0 0Z" fill="#ffd34d"/><path d="M-2 2-15 27-5 23 2 4ZM2 2 15 27 5 23-2 4Z" fill="#e9b41f"/><circle r="8" fill="#fff0b8"/><path d="M-22-248H22L0-196Z" fill="#8f1027"/><path d="M-16-246H16L0-206Z" fill="#fff"/></svg></div>
 <div id="cd" hidden></div><button id="go" class="go" hidden></button><p id="err" role="alert"></p><div id="groups" hidden></div>
-<form id="reg" class="card" hidden><h2>Apúntate</h2><p>Te mandamos la ruleta a tu correo. ¿Alguien no tiene móvil? Apúntalo con tu mismo correo y tirará desde el tuyo.</p><label>Tu nombre<input id="n" maxlength="40" autocomplete="given-name" required></label><label>Tu correo<input id="e" type="email" maxlength="120" autocomplete="email" required></label><button class="go" id="rb">Quiero jugar</button></form>
+<form id="reg" class="card" hidden><h2>Apúntate</h2><p>Escribe tu nombre y tu ruleta se queda en este móvil.</p><label>Tu nombre<input id="n" maxlength="40" autocomplete="given-name" required></label><button class="go" id="rb">Quiero jugar</button></form>
+<form id="add" class="card" hidden><h2>¿Alguien no tiene móvil?</h2><p>Apúntalo aquí y tirará desde este, después de ti.</p><label>Su nombre<input id="an" maxlength="40" autocomplete="off" required></label><button id="ab">Apuntar en este móvil</button></form>
 <div id="adm" hidden></div>
 </main><script>
 var API='https://script.google.com/macros/s/AKfycbzIbaph0WOM_op2u4i_z22xRf_MC-vkrNmD0WKH16mQzaHUl7O-zZaoI4sHx1-0rxTMIg/exec';
-var q0=new URLSearchParams(location.search),D={id:q0.get('k')||q0.get('t')||''},S,seen=0,busy=false,skew=0,best=1e9,view='',$=function(i){return document.getElementById(i)};
+var q0=new URLSearchParams(location.search),D={id:''},S,seen=0,busy=false,skew=0,best=1e9,view='',$=function(i){return document.getElementById(i)};
+var LS={get:function(){try{return localStorage.getItem('ruleta')||''}catch(e){return ''}},set:function(t){try{t?localStorage.setItem('ruleta',t):localStorage.removeItem('ruleta')}catch(e){}}},K=q0.get('k')||'',T0=q0.get('t')||'';
+var nuevo=function(){return Math.random().toString(36).slice(2)+Date.now().toString(36)},c1=nuevo(),c2=nuevo();
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
 var still=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 async function call(a,x){
@@ -85,7 +88,7 @@ var A=D.v==='admin',T=$('ttl'),U=$('sub'),q=S.open-Date.now()-skew,F=S.fam||[],h
 if(S.ph==='reg'){show(S.names);
 T.textContent=A?'Panel del amigo invisible':'¡Hola, '+S.me+'!';
 var y=F.length?' En este móvil también '+(F.length>1?'tiran ':'tira ')+F.map(function(p){return p.n}).join(', ')+'.':'';
-if(q>0){U.textContent='La ruleta se abre el '+S.f.dia+' '+S.f.n+' a las '+S.f.h+'.'+y;tick()}
+if(q>0){U.textContent='La ruleta se abre el '+S.f.dia+' '+S.f.n+' a las '+S.f.h+'.'+(A?'':' Si cierras esta página, vuelve a abrir el mismo enlace en este móvil.')+y;tick()}
 else if(A){U.textContent=S.problem||(S.miss.length?'Faltan personas. Si empiezas ya, se quedan fuera.':S.hold?'Sorteo borrado. Pulsa para empezar otra vez.':'Empieza solo.');if(!S.problem)btn('Empezar','start')}
 else U.textContent=S.falta.length?'Empezamos en cuanto se '+(S.falta.length>1?'apunten ':'apunte ')+S.falta.join(', ')+'.':'Empezamos enseguida. No cierres esta pantalla.'}
 else if(A){show(S.names);T.textContent=S.done<S.total?'¡A girar!':'¡Ya han tirado todos!';U.textContent='Han tirado '+S.done+' de '+S.total+'. Cada uno gira desde su enlace.'}
@@ -95,32 +98,37 @@ else if(vis){T.textContent='Regalas a '+S.gift;U.textContent='¡Guarda el secret
 else{view='';show(S.names);T.textContent='Ya has tirado, '+S.me;U.textContent='Tu resultado está guardado aquí. Que nadie más mire la pantalla.';btn('Ver mi resultado','ver')}
 h+=F.map(function(p){return '<button data-t="'+p.t+'">'+(p.got?'Ir a la ruleta de ':'Pasar el móvil a ')+esc(p.n)+'</button>'}).join('')}
 $('groups').hidden=!h;if(h!==ght){ght=h;$('groups').innerHTML=h}
-if(A)admin();else{$('who').hidden=false;$('who').textContent=document.title='Ruleta de '+S.me}}
+$('add').hidden=A||S.ph!=='reg';if(A)admin();else{$('who').hidden=false;$('who').textContent=document.title='Ruleta de '+S.me}}
 function wa(t){return 'https://wa.me/?text='+encodeURIComponent(t)}
 function admin(){
   var a=$('adm');if(a.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)||a.querySelector('[data-s]'))return;a.hidden=false;
-  var inv='¡Hacemos amigo invisible! 🎁 Apúntate con tu nombre y tu correo: '+S.url+' El '+S.f.dia+' '+S.f.n+' de '+S.f.mes+' a las '+S.f.h+' giramos la ruleta. Te llegará un correo de amigo.invisible.ons@gmail.com: mira también en spam.',reg=S.ph==='reg';
+  var inv='¡Hacemos amigo invisible! 🎁 Apúntate con tu nombre: '+S.url+' El '+S.f.dia+' '+S.f.n+' de '+S.f.mes+' a las '+S.f.h+' giramos la ruleta, cada uno en su móvil.',reg=S.ph==='reg';
   var rec='Para el amigo invisible '+(S.miss.length===1?'falta':'faltan')+' por apuntarse: '+S.miss.map(function(w){return w.split('/')[0]}).join(', ')+'. Es un minuto: '+S.url;
   a.innerHTML=(reg?'<div class="card"><h2>Invitar</h2><div class="bt"><a class="a" target="_blank" href="'+wa(inv)+'">Compartir por WhatsApp</a>'+(S.miss.length?'<a class="a" target="_blank" href="'+wa(rec)+'">Recordar a los que faltan</a>':'')+'</div><p>'+(S.guests.length-S.miss.length)+' de '+S.guests.length+' invitados apuntados.</p>'+S.miss.map(function(g){return '<div class="li">'+esc(g)+'<span class="ko">Falta</span></div>'}).join('')+S.guests.filter(function(g){return S.miss.indexOf(g)<0}).map(function(g){return '<div class="li">'+esc(g)+'<span class="ok">Apuntado</span></div>'}).join('')+'</div>':'')
-  +'<div class="card"><h2>Apuntados: '+S.people.length+'</h2>'+(S.problem?'<p class="ko"><b>'+esc(S.problem)+'</b></p>':'')+S.people.map(function(p){var s=reg||!p.s?p.m:p.s;return '<div class="pp" data-i="'+p.i+'"><b>'+esc(p.n)+'</b><input type="email" aria-label="Correo de '+esc(p.n)+'" value="'+esc(p.e)+'"><button data-a="mail">Reenviar</button>'+(reg?'<button data-a="del" aria-label="Quitar a '+esc(p.n)+'">×</button>':'')+'<small class="'+(s==='ok'?'ok':'ko')+'">'+(s==='ok'?(p.s?'Ya ha tirado':reg?'Enlace enviado':'Aún no ha tirado'):esc('No ha salido: '+s))+'</small></div>'}).join('')+'<p style="margin:12px 0 0;font-size:14px">Hoy quedan '+S.cuota+' correos.</p></div>'
+  +'<div class="card"><h2>Apuntados: '+S.people.length+'</h2>'+(S.problem?'<p class="ko"><b>'+esc(S.problem)+'</b></p>':'')+S.people.map(function(p){return '<div class="pp" data-i="'+p.i+'"><b>'+esc(p.n)+(reg?'':'<small class="'+(p.s?'ok':'ko')+'">'+(p.s?'Ya ha tirado':'Aún no ha tirado')+'</small>')+'</b><a class="a" target="_blank" href="'+wa('Esta es tu ruleta del amigo invisible, '+p.n+': '+S.url+'?t='+p.t)+'">Enviar enlace</a>'+(reg?'<button data-a="del" aria-label="Quitar a '+esc(p.n)+'">×</button>':'')+'</div>'}).join('')+'<p style="margin:12px 0 0;font-size:14px">«Enviar enlace» es solo por si alguien pierde su ruleta o cambia de móvil.</p></div>'
   +'<div class="card"><h2>Ajustes</h2><label>Invitados, uno por línea<textarea id="gs" rows="7">'+esc(S.guests.join('\n'))+'</textarea></label>'+(reg?'<label>La ruleta se abre<input id="op" type="datetime-local" value="'+S.openTxt+'"></label>':'')+'<div class="bt"><button data-a="cfg">Guardar</button>'+(S.turn?'<button data-a="skip">Saltar a '+esc(S.turn)+'</button>':'')+(reg?'':'<button data-a="reset">Borrar el sorteo</button>')+'</div></div>'}
 $('adm').onclick=async function(e){
   var b=e.target.closest('button');if(!b||busy)return;var a=b.dataset.a,r=b.closest('.pp'),x={};
   if((a==='del'||a==='reset')&&!b.dataset.s){b.dataset.s=1;b.textContent=a==='del'?'¿Quitar?':'Pulsa otra vez para borrarlo';setTimeout(function(){delete b.dataset.s},6000);return}delete b.dataset.s;
-  if(r)x={i:r.dataset.i,e:r.querySelector('input').value};if(a==='cfg')x={guests:$('gs').value,open:$('op')?$('op').value:''};
+  if(r)x={i:r.dataset.i};if(a==='cfg')x={guests:$('gs').value,open:$('op')?$('op').value:''};
   b.disabled=true;var t=b.textContent;b.textContent='…';b.blur();if(!await act(a,x)){b.disabled=false;b.textContent=t;$('err').scrollIntoView({block:'center'})}};
 $('reg').onsubmit=async function(e){e.preventDefault();$('err').textContent='';var b=$('rb');b.disabled=true;b.textContent='Apuntándote…';
-  try{var r=await call('reg',{n:$('n').value,e:$('e').value});$('reg').hidden=true;$('ttl').textContent='¡Estás dentro, '+r.n+'!';$('sub').textContent='Hemos enviado tu ruleta a '+r.e+'. Guarda ese correo: es la entrada a tu ruleta. Mira también en spam.';show(r.names);scrollTo(0,0)}
+  try{var r=await call('reg',{n:$('n').value,c:c1});c1=nuevo();T0=r.t;LS.set(r.t);if(LS.get()!==r.t)history.replaceState(null,'','?t='+r.t);$('n').value='';$('n').blur();$('reg').hidden=true;await boot();scrollTo(0,0)}
   catch(x){$('err').textContent=x;$('err').scrollIntoView({block:'center'})}b.disabled=false;b.textContent='Quiero jugar'};
 show([]);
-var pt=0,pidiendo=false;function pronto(){clearTimeout(pt);pt=setTimeout(mirar,900)}async function mirar(){clearTimeout(pt);if(pidiendo||!S)return;if(!document.hidden){pidiendo=true;var id=D.id;try{var s=await call('get');if(id===D.id)take(s)}catch(e){}pidiendo=false}var m=S.open-Date.now()-skew;clearTimeout(pt);pt=setTimeout(mirar,document.hidden?5000:S.ph==='play'?(D.v==='admin'?4000:15000):m>120000?45000:m>0?Math.min(m+300,15000):2500)}document.addEventListener('visibilitychange',function(){if(!document.hidden&&S)mirar()});async function boot(){
-  var id=D.id;$('sub').textContent='Cargando…';btn('');
-  try{D=await call('init',{k:q0.get('k')||'',t:q0.get('t')||''})}
+$('add').onsubmit=async function(e){e.preventDefault();$('err').textContent='';var b=$('ab');b.disabled=true;b.textContent='Apuntando…';
+  try{await call('reg',{n:$('an').value,t:D.id,c:c2});c2=nuevo();$('an').value='';$('an').blur();take(await call('get'));scrollTo(0,0)}
+  catch(x){$('err').textContent=x;$('err').scrollIntoView({block:'center'})}b.disabled=false;b.textContent='Apuntar en este móvil'};
+var pt=0,pidiendo=false,reloj=0;function pronto(){clearTimeout(pt);pt=setTimeout(mirar,900)}async function mirar(){clearTimeout(pt);if(pidiendo||!S)return;if(!document.hidden){pidiendo=true;var id=D.id;try{var s=await call('get');if(id===D.id)take(s)}catch(e){if(/ya no vale/.test(e)&&id===D.id){pidiendo=false;S=null;return boot()}}pidiendo=false}var m=S.open-Date.now()-skew;clearTimeout(pt);pt=setTimeout(mirar,document.hidden?5000:S.ph==='play'?(D.v==='admin'?4000:15000):m>120000?45000:m>0?Math.min(m+300,15000):2500)}document.addEventListener('visibilitychange',function(){if(!document.hidden&&S)mirar()});async function boot(){
+  var t=K?'':T0||LS.get(),id=K||t;$('sub').textContent='Cargando…';btn('');
+  try{D=await call('init',{k:K,t:t})}
   catch(e){D={id:id};$('sub').textContent=e;btn('Volver a cargar','boot');return}
+  if(D.v==='bad'&&!K){if(LS.get()===t)LS.set('');T0='';history.replaceState(null,'',location.pathname);S=null;view='';['groups','add','who','cd'].forEach(function(i){$(i).hidden=true});ght='';$('ttl').textContent=document.title='Amigo invisible';return boot()}
+  if(D.v==='play'){if(!LS.get())LS.set(t);if(LS.get()===t)history.replaceState(null,'',location.pathname)}
   D.id=id;S=D.s;if(S){seen=S.last.seq&&Date.now()+skew<S.last.at+S.last.seq.length*6200?-1:S.last.k}
   if(D.v==='reg'){show(D.names);$('sub').textContent=D.closed?'El sorteo ya ha empezado y el registro está cerrado.':'El '+D.f.dia+' '+D.f.n+' de '+D.f.mes+' a las '+D.f.h+' giramos la ruleta.';$('reg').hidden=D.closed}
-  else if(D.v==='bad'){show([]);$('sub').textContent='Este enlace no vale. Abre el del último correo que te llegó.'}
-  else{take(S);setInterval(tick,1000);
+  else if(D.v==='bad'){show([]);$('sub').textContent='Este enlace no vale.'}
+  else{draw();if(!reloj)reloj=setInterval(tick,1000);
     pronto()}
 }
 boot();
